@@ -6,6 +6,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **Fix sign-in hanging on "Loading networks…".** The wallet window waits to be told which site opened it, and the SDK only says so for ten seconds. A wallet that was still waking loaded later than that and waited forever. The game now keeps telling it for as long as the window is open.
 - **Fix "Login failed" for returning players.** One-click sign-in pressed Connect while the wallet gateway was still checking a stored sign-in. When that sign-in had no session left, the gateway then cleared the chosen network and the login failed on every try. The sign-in script now waits for that check to finish.
 - **The answers are private.** The winning proofs, the flag values and the reports are no longer in this repository. The backend loads them at start from `LEVEL_ANSWERS`, a file named by `LEVEL_ANSWERS_FILE`, or a git-ignored `answers.local.json`, and does not start without them. `answers.example.json` shows the shape. **Deploying needs a new variable first:** `LEVEL_ANSWERS` on `backend`.
 - **Reports come from the backend.** `POST /api/levels/{0-4}/verify` returns a `report` field, which is null unless the guest holds the flag for that level. The page bundle no longer contains report text or flag values, and `src/cases.ts` holds only what a player sees before solving.
