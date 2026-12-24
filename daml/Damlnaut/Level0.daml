@@ -1,0 +1,26 @@
+module Damlnaut.Level0 where
+
+import Damlnaut.FlagIssuer
+
+-- Level 0 is the walkthrough: the curator hands the player an instance, and
+-- the player submits it. The curator signs the instance so that the proof it
+-- creates carries the curator's signature (see FlagProof).
+template Level0Instance
+  with
+    player : Party
+    issuer : Party
+    instanceId : Text
+    instructions : Text
+  where
+    signatory issuer
+    observer player
+
+    choice SubmitLevel0 : ContractId FlagProof
+      controller player
+      do
+        create FlagProof with
+          solver = player
+          issuer = issuer
+          level = "level-0"
+          instanceId = instanceId
+          proof = "level-0-submitted"

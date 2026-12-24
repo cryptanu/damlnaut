@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.vercel
+log
+*.log
+deploy/persistence
+deploy/hosted/*
+!deploy/hosted/gateway
+docs
+scratchpad.md
+CLAUDE.md
+.env*
+private
+answers.local.json

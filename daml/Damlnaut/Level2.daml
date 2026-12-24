@@ -1,0 +1,31 @@
+module Damlnaut.Level2 where
+
+import Damlnaut.FlagIssuer
+
+-- Level 2 — Order Book.
+--
+-- The curator posts sell orders on a small order book. The player fills an
+-- order by taking it.
+
+template Order
+  with
+    curator    : Party
+    player     : Party
+    label      : Text
+    price      : Decimal
+    expiresAt  : Time
+    instanceId : Text
+  where
+    signatory curator
+    observer player
+
+    -- Taking an order uses it up and records the price it was filled at.
+    choice Take : ContractId FlagProof
+      controller player
+      do
+        create FlagProof with
+          solver     = player
+          issuer     = curator
+          level      = "level-2"
+          instanceId = instanceId
+          proof      = "filled@" <> show price

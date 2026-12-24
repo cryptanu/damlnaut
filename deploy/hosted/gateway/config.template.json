@@ -1,0 +1,47 @@
+{
+  "kernel": { "id": "remote-da", "clientType": "remote", "publicUrl": "${GATEWAY_PUBLIC_URL}" },
+  "logging": { "level": "info", "format": "json" },
+  "server": {
+    "port": ${GATEWAY_PORT},
+    "dappPath": "/api/v0/dapp",
+    "userPath": "/api/v0/user",
+    "allowedOrigins": "${GATEWAY_ALLOWED_ORIGINS}",
+    "requestSizeLimit": "5mb",
+    "requestRateLimit": 1000,
+    "trustProxy": true,
+    "admin": "${GATEWAY_ADMIN_USER}",
+    "signingWorker": { "pollInterval": 5000 }
+  },
+  "signingStore": { "connection": { "type": "sqlite", "database": "data/signing_store.sqlite" } },
+  "store": { "connection": { "type": "sqlite", "database": "data/store.sqlite" } },
+  "bootstrap": {
+    "idps": [
+      {
+        "id": "idp-guest",
+        "type": "oauth",
+        "issuer": "${GUEST_OIDC_ISSUER}",
+        "configUrl": "${GUEST_OIDC_ISSUER}/.well-known/openid-configuration"
+      }
+    ],
+    "networks": [
+      {
+        "id": "canton:damlnaut-sandbox",
+        "name": "Damlnaut sandbox",
+        "description": "Damlnaut CTF participant",
+        "identityProviderId": "idp-guest",
+        "auth": {
+          "method": "authorization_code",
+          "clientId": "${GUEST_OIDC_CLIENT_ID}",
+          "scope": "openid daml_ledger_api",
+          "audience": "${GUEST_OIDC_AUDIENCE}"
+        },
+        "adminAuth": {
+          "method": "self_signed", "issuer": "self-signed", "scope": "daml_ledger_api",
+          "audience": "${GUEST_OIDC_AUDIENCE}", "clientId": "${GATEWAY_LEDGER_USER}-admin", "clientSecret": "${GATEWAY_CLIENT_SECRET}"
+        },
+        "ledgerApi": { "baseUrl": "${LEDGER_API_URL}" }
+      }
+    ]
+  },
+  "hashingScheme": { "version": "HASHING_SCHEME_VERSION_V2" }
+}

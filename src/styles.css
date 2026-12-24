@@ -1,0 +1,891 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+:root {
+  color-scheme: light;
+  --page: #f2f4f7;
+  --surface: #fffffe;
+  --code-bg: #f7f9fc;
+  --ink: #16202e;
+  --soft: #465366;
+  --line: #d3dae4;
+  --line-control: #8592a5;
+  --accent: #2456e6;
+  --accent-hover: #1b45bd;
+  --on-accent: #fbfcfe;
+  --tint: #e9effd;
+  --mark: #ffe3a8;
+  --good: #1b7a4b;
+  --good-tint: #e8f4ed;
+  --bad: #9a3b12;
+  --tok-keyword: #1f49c4;
+  --tok-type: #0f6b62;
+  --tok-string: #9a3b12;
+  --tok-comment: #5d6b7e;
+  --sans: 'IBM Plex Sans', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #111924;
+  --surface: #182231;
+  --code-bg: #141d2a;
+  --ink: #e9eef5;
+  --soft: #aab7c8;
+  --line: #2d3a4d;
+  --line-control: #6b7b91;
+  --accent: #8fb0ff;
+  --accent-hover: #adc5ff;
+  --on-accent: #101a2b;
+  --tint: #21314d;
+  --mark: #57441a;
+  --good: #74d3a2;
+  --good-tint: #1b3429;
+  --bad: #f2a27c;
+  --tok-keyword: #9db9ff;
+  --tok-type: #7fd3c7;
+  --tok-string: #f2b48f;
+  --tok-comment: #8f9db0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+/* ---- controls ---- */
+
+.button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1.125rem;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.button:disabled {
+  background: var(--tint);
+  border-color: var(--tint);
+  color: var(--soft);
+  cursor: default;
+}
+
+.button-line {
+  background: transparent;
+  border-color: var(--line-control);
+  color: var(--ink);
+}
+
+.button-line:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+
+.button-small {
+  width: auto;
+  padding: 0.4375rem 0.9375rem;
+}
+
+.link {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* ---- header ---- */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A case fills the window: the code scrolls inside its pane, not the page. */
+@media (min-width: 56.0625rem) {
+  .app-bench {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 32rem;
+  }
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem clamp(1rem, 3vw, 2rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1.5rem;
+}
+
+.header nav a,
+.header .link {
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.header nav a:hover,
+.header .link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-weight: 600;
+}
+
+.player .link {
+  font-weight: 400;
+}
+
+.header-error {
+  flex-basis: 100%;
+  color: var(--bad);
+}
+
+/* ---- footer ---- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem clamp(1rem, 3vw, 2rem);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.footer a {
+  color: var(--soft);
+}
+
+.themes {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  color: var(--ink);
+  background: var(--page);
+}
+
+.icon-button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+.icon-button svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- home ---- */
+
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 3vw, 2rem);
+}
+
+.intro h1 {
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.intro p {
+  margin-top: 1.25rem;
+  color: var(--soft);
+  font-size: 1.125rem;
+}
+
+.intro .progress {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.cases {
+  list-style: none;
+}
+
+.cases li + li {
+  border-top: 1px solid var(--line);
+}
+
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.case:hover {
+  background: var(--surface);
+}
+
+.case-next,
+.case-next:hover {
+  background: var(--tint);
+  border-radius: 12px;
+}
+
+.case-title {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.case-tagline {
+  color: var(--soft);
+}
+
+.case-state {
+  color: var(--accent);
+  font-weight: 600;
+  text-align: right;
+}
+
+.case-state.solved,
+.solved {
+  color: var(--good);
+}
+
+/* ---- difficulty ---- */
+
+.bolt {
+  flex: none;
+  display: block;
+  width: 1.75rem;
+}
+
+.bolt svg {
+  display: block;
+}
+
+.bolt-fill {
+  fill: var(--accent);
+}
+
+.bolt-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+/* ---- workbench ---- */
+
+.bench {
+  --side: clamp(21rem, 36vw, 28rem);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--side);
+  background: var(--surface);
+}
+
+/* Second in the markup, so the case comes before its line-number buttons. */
+.bench-code {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--code-bg);
+  border-right: 1px solid var(--line);
+}
+
+.pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.pane-head h2 {
+  color: var(--ink);
+}
+
+.code {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem 0 2rem;
+  font: 400 0.9375rem/1.65 var(--mono);
+  font-variant-ligatures: none;
+}
+
+/* Drawn inside, where the scrolling box can't cut it off. */
+.code:focus-visible,
+.code-number:focus-visible {
+  outline-offset: -3px;
+}
+
+.code-lines {
+  width: max-content;
+  min-width: 100%;
+}
+
+.code-line {
+  display: flex;
+  padding-right: 1.25rem;
+}
+
+.code-line.marked {
+  background: var(--mark);
+}
+
+.code-line code {
+  font: inherit;
+  white-space: pre;
+}
+
+.code-number {
+  width: 3.5rem;
+  flex: none;
+  padding: 0 1rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  text-align: right;
+  cursor: pointer;
+}
+
+.code-number:hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+.tok-keyword {
+  color: var(--tok-keyword);
+  font-weight: 600;
+}
+
+.tok-type {
+  color: var(--tok-type);
+}
+
+.tok-string,
+.tok-number {
+  color: var(--tok-string);
+}
+
+.tok-comment {
+  color: var(--tok-comment);
+}
+
+.bench-side {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  padding: 1rem 1.5rem;
+  overflow-y: auto;
+}
+
+/* Scroll when short of space instead of squeezing the parts. */
+.bench-side > * {
+  flex: none;
+}
+
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.brief-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panel-note,
+.empty {
+  color: var(--soft);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.panel-error,
+.field-error {
+  color: var(--bad);
+}
+
+.panel-error {
+  overflow-wrap: anywhere;
+}
+
+.two-step {
+  padding-left: 1.375rem;
+  color: var(--soft);
+}
+
+.two-step .step-now {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.two-step .step-done {
+  text-decoration: line-through;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend,
+.field label {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0.4375rem 0.875rem;
+  border: 1px solid var(--line-control);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option.selected {
+  border-color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.options:disabled .option {
+  cursor: default;
+  color: var(--soft);
+}
+
+.option input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.option-title {
+  font-weight: 600;
+}
+
+.option-note {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.field label {
+  display: block;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--line-control);
+  border-radius: 10px;
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+}
+
+.field textarea {
+  display: block;
+  resize: vertical;
+}
+
+.logs h2 {
+  margin-bottom: 0.5rem;
+}
+
+.hint-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hint-seen {
+  border-color: var(--line);
+  color: var(--soft);
+}
+
+/* Sits over the code, clear of the sidebar and its move button. */
+.hint-pop {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--side) + 1.5rem);
+  bottom: 1.5rem;
+  width: min(26rem, calc(100% - var(--side) - 3rem));
+  padding: 0.5rem 0.5rem 1.25rem 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line-control);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+  animation: hint-in 0.2s ease-out;
+}
+
+.hint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hint-pop p {
+  padding-right: 0.75rem;
+}
+
+.hint-timer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: hint-drain 10s linear forwards;
+}
+
+.hint-pop.paused .hint-timer {
+  animation-play-state: paused;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes hint-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* The bar is also the timer, so it drops once a second instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .hint-pop {
+    animation: none;
+  }
+
+  .hint-timer {
+    animation-timing-function: steps(10);
+  }
+}
+
+.logs {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.logs-box {
+  max-height: 10rem;
+  overflow-y: auto;
+}
+
+.logs ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 1.375rem;
+}
+
+.logs code {
+  margin-left: 0.5rem;
+  color: var(--soft);
+  font: 400 0.875rem/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.accepted {
+  color: var(--good);
+}
+
+.rejected,
+.failed {
+  color: var(--bad);
+}
+
+/* ---- report ---- */
+
+.report-page {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 3rem;
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem);
+}
+
+.report {
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.report h1 {
+  font-size: 2.25rem;
+}
+
+.report-head .solved {
+  font-weight: 600;
+}
+
+.report h2 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.fix {
+  margin: 0.5rem 0 0;
+  padding: 1rem 1.125rem;
+  border-radius: 10px;
+  background: var(--good-tint);
+  font: 400 0.9375rem/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.flag {
+  font: 600 1rem/1.5 var(--mono);
+}
+
+.report-next {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.875rem;
+  align-self: start;
+}
+
+.report-next h2 {
+  font-size: 1.25rem;
+}
+
+.quiet {
+  align-self: center;
+}
+
+/* ---- text pages ---- */
+
+.plain {
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2rem);
+}
+
+.plain h1 {
+  font-size: 2.25rem;
+}
+
+.plain h2 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+.plain p {
+  margin-top: 0.75rem;
+}
+
+.plain .button {
+  display: inline-block;
+  width: auto;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 56rem) {
+  .home,
+  .report-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bench {
+    display: block;
+  }
+
+  .code {
+    max-height: 70vh;
+    max-height: 70svh;
+  }
+
+  /* At the top, clear of the hint buttons it would otherwise cover. */
+  .hint-pop {
+    position: fixed;
+    inset: 1rem 1rem auto;
+    width: auto;
+  }
+
+  .bench-code {
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 36rem) {
+  .case {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-inline: 0.875rem;
+  }
+}

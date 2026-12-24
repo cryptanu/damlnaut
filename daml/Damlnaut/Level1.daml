@@ -1,0 +1,59 @@
+module Damlnaut.Level1 where
+
+import Damlnaut.FlagIssuer
+
+-- Level 1 — Settlement Day.
+--
+-- The curator runs a few markets, each with a price. A player opens a
+-- Position through a Market and later settles it.
+
+template Market
+  with
+    curator : Party
+    player  : Party
+    symbol  : Text
+    price   : Decimal
+  where
+    signatory curator
+    observer player
+
+    -- Opening goes through the market so that the curator signs the Position
+    -- too; the proof that Settle creates needs the curator's signature.
+    nonconsuming choice Open : ContractId Position
+      with
+        size       : Decimal
+        instanceId : Text
+      controller player
+      do
+        create Position with
+          player     = player
+          curator    = curator
+          market     = self
+          size       = size
+          instanceId = instanceId
+
+template Position
+  with
+    player     : Party
+    curator    : Party
+    market     : ContractId Market
+    size       : Decimal
+    instanceId : Text
+  where
+    signatory curator, player
+
+    -- Settling uses up the Position and records the profit.
+    choice Settle : ContractId FlagProof
+      with
+        marketCid : ContractId Market
+      controller player
+      do
+        entry <- fetch market
+        exit  <- fetch marketCid
+        let profit = size * (exit.price - entry.price)
+        create FlagProof with
+          solver     = player
+          issuer     = curator
+          level      = "level-1"
+          instanceId = instanceId
+          proof      = "profit:" <> show profit
