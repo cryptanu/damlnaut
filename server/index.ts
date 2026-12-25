@@ -1,4 +1,4 @@
-// Local dev entrypoint. Vercel uses api/index.ts instead.
+// Entrypoint: starts the backend.
 import { createApp, jsonApiUrl, ledger } from './app.js';
 
 const port = Number(process.env.PORT ?? 8787);

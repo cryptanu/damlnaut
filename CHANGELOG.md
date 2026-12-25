@@ -6,6 +6,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **Removed the retired Vercel hosting files**: `vercel.json`, the `api/` serverless entrypoints, the README section and two notes about that setup. Nothing used them: the game runs on Railway and from the Docker stacks under `deploy/`.
 - **Fix sign-in hanging on "Loading networks…".** The wallet window waits to be told which site opened it, and the SDK only says so for ten seconds. A wallet that was still waking loaded later than that and waited forever. The game now keeps telling it for as long as the window is open.
 - **Fix "Login failed" for returning players.** One-click sign-in pressed Connect while the wallet gateway was still checking a stored sign-in. When that sign-in had no session left, the gateway then cleared the chosen network and the login failed on every try. The sign-in script now waits for that check to finish.
 - **The answers are private.** The winning proofs, the flag values and the reports are no longer in this repository. The backend loads them at start from `LEVEL_ANSWERS`, a file named by `LEVEL_ANSWERS_FILE`, or a git-ignored `answers.local.json`, and does not start without them. `answers.example.json` shows the shape. **Deploying needs a new variable first:** `LEVEL_ANSWERS` on `backend`.

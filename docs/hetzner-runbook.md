@@ -1,11 +1,11 @@
 # Hetzner deployment runbook
 
 Deploys `deploy/hosted/` (Postgres-backed Canton, backend, Wallet Gateway, Caddy)
-to one Hetzner Cloud VM. The frontend stays on Vercel.
+to one Hetzner Cloud VM. The frontend is a static site and is hosted separately.
 
 **Status:** written from the locally verified Compose stack. Nothing here has
 been run on a real Hetzner server, with real DNS, or with real TLS. Steps marked
-**[verify]** depend on Hetzner/Vercel details that change; check them in the
+**[verify]** depend on Hetzner details that change; check them in the
 current console/docs. Server type names and prices are deliberately not quoted.
 
 ## 0. What you need
@@ -116,7 +116,7 @@ API_SITE=api.<domain>
 WALLET_SITE=wallet.<domain>
 HTTP_PORT=80
 HTTPS_PORT=443
-GATEWAY_ALLOWED_ORIGINS=https://<your-vercel-frontend-domain>
+GATEWAY_ALLOWED_ORIGINS=https://<your-frontend-domain>
 LEVEL_ANSWERS=<the value printed on your laptop>
 EOF
 chmod 600 .env
@@ -180,13 +180,11 @@ Expect `all five flags captured; every control and every locked door held`.
 Persistence: `docker compose -p damlnaut down`, then `up -d` again (never `-v`).
 `/api/health` must report the same `issuer` string as before.
 
-## 9. Point the frontend at it (Vercel)
+## 9. Point the frontend at it
 
-1. In the Vercel project, set `VITE_DAMLNAUT_API_BASE=https://api.<domain>` for
-   Production and redeploy. **[verify]** the setting name in the Vercel UI.
-2. The `api/` serverless functions in the repo are no longer needed once the
-   frontend uses the Hetzner API.
-3. Backend CORS currently allows any origin (`origin: true` in `server/app.ts`).
+1. On the frontend's host, set `VITE_DAMLNAUT_API_BASE=https://api.<domain>` as a
+   build variable and rebuild.
+2. Backend CORS currently allows any origin (`origin: true` in `server/app.ts`).
    Tighten it to your frontend domain before sharing the link.
 
 ## 10. Wallet access for players
@@ -250,5 +248,5 @@ hcloud server delete damlnaut
 hcloud firewall delete damlnaut-fw
 ```
 
-Remove the DNS records and the Vercel env var. Take a backup first if you want
+Remove the DNS records and the frontend's build variable. Take a backup first if you want
 to keep the ledger.

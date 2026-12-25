@@ -16,12 +16,10 @@ CLAUDE.md
 .claude/
 scratchpad.md
 
-# Vercel + env
-.vercel/
+# Env
 .env
 .env.local
 .env.*.local
-.vercel
 
 # The answers: what wins each level, the flags, the reports and the solution
 # tests. They live in a separate private repository, checked out at private/.
